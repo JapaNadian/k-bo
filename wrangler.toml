@@ -1,0 +1,28 @@
+# Cloudflare Worker + static-assets config (Git-connected Workers Builds).
+# `wrangler deploy` (the dashboard's default deploy command) uses this file:
+# it bundles worker/index.ts (API) and uploads dist/ as static assets.
+name = "k-bo-budget-app"
+main = "worker/index.ts"
+compatibility_date = "2025-06-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+# D1 database holding the household dataset (see worker/index.ts).
+# Declared here (synced from the Cloudflare account) so Git-connected
+# deployments always carry the binding; the dashboard Bindings UI shows
+# the same DB binding. Secrets (APP_PASSWORD / SESSION_SECRET) are NOT
+# stored in this file — manage them with `wrangler secret put` or the
+# dashboard's Variables and Secrets (runtime) section.
+[[d1_databases]]
+binding = "DB"
+database_name = "k-bo-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Secrets (set in dashboard: Settings -> Variables and Secrets, Production):
+#   APP_PASSWORD     - the shared household password for the lock screen
+#   SESSION_SECRET   - any long random string used to sign session cookies
+# For local dev, copy .dev.vars.example to .dev.vars (gitignored).

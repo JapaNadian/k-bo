@@ -1,0 +1,5 @@
+# Local Pages Functions secrets. Copy to .dev.vars (gitignored) for
+# `npm run dev:pages`. In production, set these as environment variables
+# in the Cloudflare Pages project settings instead.
+APP_PASSWORD=change-me-locally
+SESSION_SECRET=local-dev-secret-change-me

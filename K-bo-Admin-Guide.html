@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-bo Budget — Admin &amp; Hand-off Guide</title>
+<style>
+  :root{--ink:#1b1f24;--mut:#5b6573;--line:#dde1e6;--bg:#f4f5f7;--blue:#2f6fd6;--green:#2e9e62;--amber:#b7791f;--red:#c0392b}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  a{color:var(--blue)}
+  .layout{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1320px;margin:0 auto}
+  nav{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:22px 16px;border-right:1px solid var(--line);background:#fff;font-size:14px}
+  nav .brand{font-weight:800;font-size:15px;margin-bottom:2px}
+  nav .ver{color:var(--mut);font-size:12px;margin-bottom:14px}
+  nav h4{margin:14px 0 4px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+  nav a{display:block;padding:3px 8px;border-radius:6px;text-decoration:none;color:var(--ink)}
+  nav a:hover,nav a.is-current{background:#eef2f8}
+  nav a.is-current{font-weight:700}
+  main{padding:28px 36px 90px;min-width:0}
+  header.hero{background:linear-gradient(135deg,#1b1f24,#2b3441);color:#fff;border-radius:16px;padding:30px 34px;margin-bottom:26px}
+  header.hero h1{margin:0 0 6px;font-size:30px}
+  header.hero p{margin:4px 0;color:#d5dbe3}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 12px;font-size:13px}
+  h2{font-size:25px;margin:48px 0 10px;padding-top:10px;border-top:3px solid var(--ink)}
+  h2.part{font-size:30px;border-top:0;background:#fff;border:1px solid var(--line);border-left:8px solid var(--blue);padding:14px 18px;border-radius:10px;margin-top:54px}
+  h2.part.admin{border-left-color:var(--green)}
+  h2.part.emerg{border-left-color:var(--red)}
+  h3{font-size:19px;margin:28px 0 6px}
+  h4{font-size:16px;margin:18px 0 4px}
+  p{margin:8px 0}
+  .lead{font-size:18px;color:#2b3340}
+  .card,.fig{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:14px 0}
+  .fig{padding:12px;text-align:center;overflow-x:auto}
+  .fig svg,.fig img{max-width:100%;height:auto;display:block;margin:0 auto}
+  .fig figcaption{color:var(--mut);font-size:13px;margin-top:8px;text-align:left}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .note,.warn,.good,.bad{border-radius:10px;padding:10px 14px;margin:12px 0;font-size:15px}
+  .note{background:#eaf2fd;border:1px solid #b7cdee}
+  .warn{background:#fff6dd;border:1px solid #ecd58a}
+  .good{background:#e3f7ec;border:1px solid #9bd8b6}
+  .bad{background:#fde8e8;border:1px solid #e0a0a0}
+  table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:12px 0;font-size:14.5px}
+  th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f0f2f5;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:#46505e}
+  tr:last-child td{border-bottom:0}
+  .scroll{overflow-x:auto}
+  code,pre{font:13px ui-monospace,Consolas,monospace}
+  code{background:#eef0f3;padding:1px 6px;border-radius:4px;word-break:break-word}
+  pre{background:#14181d;color:#e6edf3;padding:14px 16px;border-radius:10px;overflow:auto;line-height:1.5}
+  ol.steps{counter-reset:s;list-style:none;padding:0}
+  ol.steps>li{counter-increment:s;position:relative;padding:8px 0 8px 44px;border-bottom:1px dashed var(--line)}
+  ol.steps>li:before{content:counter(s);position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+  .pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:700;color:#fff}
+  .pill.g{background:var(--green)}.pill.a{background:var(--amber)}.pill.r{background:var(--red)}.pill.b{background:var(--blue)}.pill.k{background:#555}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+  .swatch{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+  .swatch i{width:14px;height:14px;border-radius:4px;display:inline-block;border:1px solid #c6ccd3}
+  details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 14px;margin:10px 0}
+  summary{cursor:pointer;font-weight:700}
+  .verified{color:var(--mut);font-size:13px;margin:0 0 8px}
+  @media (max-width:980px){.layout{display:block}nav{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:18px}.grid2,.grid3{grid-template-columns:1fr}}
+  @media print{
+    body{background:#fff;font-size:12.5px}
+    nav{display:none}.layout{display:block}main{padding:0}
+    header.hero{background:#fff;color:#000;border:2px solid #000}header.hero p,.chip{color:#000}.chip{border:1px solid #999;background:#fff}
+    h2{break-after:avoid}.card,.fig,table,details,.note,.warn,.good,.bad,pre{break-inside:avoid}
+    details{display:block}details>*{display:block}
+    a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav>
+  <div class="brand">K-bo Budget</div>
+  <div class="ver">Admin &amp; Hand-off Guide · 2027-01-01</div>
+  <h4>Start here</h4>
+  <a href="#quick">0 · Quick card</a>
+  <a href="#emergency">1 · Emergency</a>
+  <a href="#what">2 · What this app does</a>
+  <h4>How it works</h4>
+  <a href="#map">3 · System map</a>
+  <a href="#flow">4 · Data flow</a>
+  <a href="#rules">5 · Business rules</a>
+  <a href="#glossary">6 · Glossary</a>
+  <h4>Run and fix</h4>
+  <a href="#routine">7 · Routine tasks</a>
+  <a href="#trouble">8 · Troubleshooting</a>
+  <a href="#access">9 · Access and ownership</a>
+  <a href="#limits">10 · Known limits</a>
+  <a href="#hosting">11 · Hosting and deploy</a>
+  <a href="#changelog">12 · Change log</a>
+  <a href="#cold">Cold-reader test</a>
+  <a href="#facts">Items to fact-check</a>
+</nav>
+<main>
+
+<header class="hero">
+  <h1>K-bo Budget</h1>
+  <p>Admin &amp; Hand-off Guide · a household swipe-to-categorize app for the Google Sheet <b>Master - Budget</b>.</p>
+  <div class="chips">
+    <span class="chip">Last verified 2027-01-01</span>
+    <span class="chip">Owner: GitHub JapaNadian</span>
+    <span class="chip">Live Worker: k-bo-budget-app</span>
+    <span class="chip">No secret values in this file</span>
+  </div>
+</header>
+
+<div class="card">
+  <b>How to read this guide.</b> Start with the <b>Quick card</b> and <b>Emergency</b>. Then read the system map. Each later section has one purpose. Diagrams use color: gray is outside the app, amber is Gemini, green is the Google Sheet, blue is the K-bo app, and dark is GitHub or the Worker. Follow numbered boxes from top to bottom.
+</div>
+
+<div class="legend">
+  <span class="swatch"><i style="background:#f2f3f5"></i> Bank / outside</span>
+  <span class="swatch"><i style="background:#fff6e5;border-color:#e8c766"></i> Gemini</span>
+  <span class="swatch"><i style="background:#e8f5ee;border-color:#9bd8b6"></i> Google Sheet</span>
+  <span class="swatch"><i style="background:#eaf2fd;border-color:#9db9e3"></i> K-bo app / person</span>
+  <span class="swatch"><i style="background:#1b1f24"></i> Worker / GitHub</span>
+  <span class="swatch"><i style="background:#fde8e8;border-color:#e08a8a"></i> Stop / error</span>
+</div>
+
+<!-- 0 -->
+<h2 class="part" id="quick">0 · Quick card</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<p class="lead">Use this card to check that the app is healthy, what to do each day, and who to call. Emergency steps are in <a href="#emergency">section 1</a>.</p>
+
+<div class="grid3">
+  <div class="card"><b>Healthy open</b><br>The live URL shows the lock screen titled <b>K-bo Budget</b>.</div>
+  <div class="card"><b>Healthy sign-in</b><br>You see <b>Swipe</b>, <b>Sheet</b>, and <b>Budget</b>. The subtitle shows <b>Google Sheet</b> when sheet mode is on.</div>
+  <div class="card"><b>Healthy queue</b><br>Cards come from the <code>Checking</code> tab. A card is a row from row 3 down that is not marked <code>Y</code> in column <b>O</b>.</div>
+</div>
+
+<table>
+  <tr><th>Check</th><th>Healthy result</th></tr>
+  <tr><td>Open the live URL</td><td>You see the lock screen titled <b>K-bo Budget</b>.</td></tr>
+  <tr><td>Sign in</td><td>You see <b>Swipe</b>, <b>Sheet</b>, and <b>Budget</b>. The subtitle shows <b>Google Sheet</b> when sheet mode is on.</td></tr>
+  <tr><td>Swipe queue</td><td>Cards come from the <code>Checking</code> tab. A card is a row from row 3 down that is not marked <code>Y</code> in column <b>O</b>.</td></tr>
+  <tr><td>Budget tab</td><td>Numbers match <b>Budget Sheet - Master</b> for the sheet month, or a calculated month when you use the arrows.</td></tr>
+  <tr><td>Sheet writes</td><td>After Approve, Split, or a category pick, the matching <code>Checking</code> row shows the new category and <code>Y</code> in <b>O</b>.</td></tr>
+</table>
+
+<h3>Daily</h3>
+<ol class="steps">
+  <li>Open the live URL. <code>https://k-bo-budget-app.kardon14.workers.dev/</code></li>
+  <li>Sign in with the shared household sign-in. It is stored as the Cloudflare secret <code>APP_PASSWORD</code>. The value is not in this guide.</li>
+  <li>Clear the swipe queue, or confirm the queue is empty.</li>
+  <li>Open <b>Budget</b>. Confirm the month totals look complete.</li>
+</ol>
+
+<h3>Who to call</h3>
+<table>
+  <tr><th>Role</th><th>Who</th></tr>
+  <tr><td>Owner</td><td>Household owner (GitHub <code>JapaNadian</code>)</td></tr>
+  <tr><td>Backup owner</td><td><span class="pill a">UNVERIFIED</span> Not named in the repo</td></tr>
+  <tr><td>Cloudflare account</td><td>Account that hosts Worker <code>k-bo-budget-app</code></td></tr>
+  <tr><td>Google Cloud</td><td>Project <code>k-bo-sheets</code></td></tr>
+  <tr><td>Gemini scheduled task</td><td>Owner of the Gemini agent that writes bank rows <span class="pill a">UNVERIFIED</span></td></tr>
+</table>
+<div class="note"><b>Live URL:</b> <code>https://k-bo-budget-app.kardon14.workers.dev/</code></div>
+
+<!-- 1 -->
+<h2 class="part emerg" id="emergency">1 · Emergency</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<p>Use these steps to stop new bank rows, lock the website, stop sheet writes, roll back, or restore sheet data.</p>
+
+<h3>Stop new bank rows</h3>
+<ol class="steps">
+  <li>Open the Gemini scheduled task that writes to the budget spreadsheet. <span class="pill a">UNVERIFIED</span> Exact Gemini screen names.</li>
+  <li>Pause or disable the task.</li>
+  <li>You see: no new <code>Checking</code> rows appear after the next scheduled run.</li>
+</ol>
+<div class="note">The app does not pull bank data. Stopping Gemini stops new bank rows.</div>
+
+<h3>Lock the website</h3>
+<div class="bad"><b>WARNING:</b> A sign-in secret change signs every device out after the next request that checks the session.</div>
+<ol class="steps">
+  <li>Open Cloudflare. Open Worker <code>k-bo-budget-app</code>.</li>
+  <li>Open <b>Settings → Variables and Secrets</b>.</li>
+  <li>Replace secret <code>APP_PASSWORD</code> with a new value.</li>
+  <li>Replace secret <code>SESSION_SECRET</code> with a new long random string.</li>
+  <li>Redeploy the Worker (retry the latest deployment, or push a commit to the connected Git branch).</li>
+  <li>You see: the old sign-in fails. Devices must sign in again.</li>
+</ol>
+
+<h3>Stop sheet writes from the app</h3>
+<ol class="steps">
+  <li>In Google Sheets, remove Editor access for the service account, or unshare the spreadsheet.</li>
+  <li>You see: swipe Approve and Split fail with a sheet error. The queue can still fail to load.</li>
+</ol>
+<div class="warn"><b>CAUTION:</b> Do this only to stop writes. Restore Editor access before normal use.</div>
+
+<h3>Roll back the website</h3>
+<ol class="steps">
+  <li>Open the private GitHub repo <code>JapaNadian/K-bo-budget</code>.</li>
+  <li>Find the last known-good commit on branch <code>master</code>.</li>
+  <li>Redeploy that commit from Cloudflare Workers Builds, or revert the bad commit and push <code>master</code>.</li>
+  <li>You see: the live site serves the older build. <span class="pill k">NOT TESTED</span> this session.</li>
+</ol>
+<div class="warn">Do not re-init the private repo as SHA-1. That repo uses SHA-256 object format.</div>
+
+<h3>Restore sheet data</h3>
+<ol class="steps">
+  <li>Open the Google Sheet <b>Master - Budget</b>.</li>
+  <li>Use <b>File → Version history</b>.</li>
+  <li>Restore the version from before the bad write.</li>
+  <li>You see: <code>Checking</code> and <b>Budget Sheet - Master</b> match that version.</li>
+</ol>
+<div class="note">The app has no separate backup of sheet rows in sheet mode. The Google Sheet is the record.</div>
+
+<!-- 2 -->
+<h2 id="what">2 · What this app does</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<p class="lead">K-bo Budget is a household swipe-to-categorize app for the Google Sheet <b>Master - Budget</b>. A person reviews each new <code>Checking</code> row, assigns a category, and the app writes that category back to the sheet. The Budget tab then shows the month totals from the same sheet.</p>
+<div class="grid2">
+  <div class="card"><b>Who uses it</b><br>Household members who sign in with the shared sign-in. One backup owner maintains Cloudflare, Google Cloud, GitHub, and the Gemini task.</div>
+  <div class="card"><b>What it does not do</b><br>The app has no live bank connection. Bank rows arrive in the sheet from an external Gemini scheduled task.</div>
+</div>
+<div class="warn"><span class="pill a">UNVERIFIED</span> The owner described that task as using Google Wallet for Plaid. This session did not open Gemini, Google Wallet, or Plaid.</div>
+
+<!-- 3 -->
+<h2 class="part admin" id="map">3 · System map</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<p>Start at step 1. Follow the arrows down. Each box is one system or one action. Each arrow is one data move. Read the caption under the diagram before the table.</p>
+
+<figure class="fig">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 760" width="920" height="760" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="System map of K-bo Budget">
+  <rect width="920" height="760" fill="#ffffff"/>
+  <text x="30" y="34" font-size="17" font-weight="700" fill="#1f2933">How bank rows reach the budget, and how the site is deployed</text>
+  <rect x="40" y="56" width="360" height="62" rx="10" fill="#f2f3f5" stroke="#c6ccd3" stroke-width="1.5"/>
+  <text x="58" y="82" font-size="15" font-weight="700" fill="#1f2933">1. Bank activity</text>
+  <text x="58" y="102" font-size="12" fill="#6b7280">A purchase or deposit occurs</text>
+  <line x1="220" y1="118" x2="220" y2="138" stroke="#6b7280" stroke-width="2.5"/>
+  <polygon points="220,148 214,136 226,136" fill="#6b7280"/>
+  <rect x="40" y="150" width="360" height="62" rx="10" fill="#f2f3f5" stroke="#c6ccd3" stroke-width="1.5"/>
+  <text x="58" y="176" font-size="15" font-weight="700" fill="#1f2933">2. Google Wallet / Plaid</text>
+  <text x="58" y="196" font-size="12" fill="#6b7280">Path into Gemini is unverified</text>
+  <line x1="220" y1="212" x2="220" y2="232" stroke="#b7791f" stroke-width="2.5"/>
+  <polygon points="220,242 214,230 226,230" fill="#b7791f"/>
+  <rect x="40" y="244" width="360" height="70" rx="10" fill="#fff6e5" stroke="#e8c766" stroke-width="1.5"/>
+  <text x="58" y="272" font-size="15" font-weight="700" fill="#1f2933">3. Gemini scheduled task</text>
+  <text x="58" y="294" font-size="12" fill="#6b7280">Writes new Checking rows</text>
+  <line x1="220" y1="314" x2="220" y2="334" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="220,344 214,332 226,332" fill="#2e9e62"/>
+  <text x="232" y="332" font-size="11" font-weight="600" fill="#2e9e62">writes rows</text>
+  <rect x="40" y="346" width="360" height="70" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="58" y="374" font-size="15" font-weight="700" fill="#1f2933">4. Checking tab</text>
+  <text x="58" y="396" font-size="12" fill="#6b7280">One row per bank line</text>
+  <line x1="220" y1="416" x2="220" y2="436" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="220,446 214,434 226,434" fill="#2f6fd6"/>
+  <text x="232" y="434" font-size="11" font-weight="600" fill="#2f6fd6">shows unswiped rows</text>
+  <rect x="40" y="448" width="360" height="70" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="58" y="476" font-size="15" font-weight="700" fill="#1f2933">5. Person reviews in the K-bo app</text>
+  <text x="58" y="498" font-size="12" fill="#6b7280">Approves, splits, or picks a category</text>
+  <path d="M40 483 H24 V381 H40" fill="none" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="40,381 28,375 28,387" fill="#2e9e62"/>
+  <line x1="220" y1="518" x2="220" y2="538" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="220,548 214,536 226,536" fill="#2e9e62"/>
+  <text x="232" y="536" font-size="11" font-weight="600" fill="#2e9e62">month formulas</text>
+  <rect x="40" y="550" width="360" height="70" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="58" y="578" font-size="15" font-weight="700" fill="#1f2933">6. Budget Sheet - Master</text>
+  <text x="58" y="600" font-size="12" fill="#6b7280">Month dashboard formulas</text>
+  <path d="M400 585 H430 V483 H400" fill="none" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="400,483 412,477 412,489" fill="#2f6fd6"/>
+  <text x="438" y="540" font-size="11" font-weight="600" fill="#2f6fd6">app reads totals</text>
+  <rect x="520" y="244" width="360" height="70" rx="10" fill="#1b1f24" stroke="#1b1f24" stroke-width="1.5"/>
+  <text x="538" y="272" font-size="15" font-weight="700" fill="#ffffff">7. GitHub repo</text>
+  <text x="538" y="294" font-size="12" fill="#d5dbe3">Private source on master</text>
+  <line x1="700" y1="314" x2="700" y2="334" stroke="#1b1f24" stroke-width="2.5"/>
+  <polygon points="700,344 694,332 706,332" fill="#1b1f24"/>
+  <text x="712" y="332" font-size="11" font-weight="600" fill="#1b1f24">Workers Builds</text>
+  <rect x="520" y="346" width="360" height="70" rx="10" fill="#1b1f24" stroke="#1b1f24" stroke-width="1.5"/>
+  <text x="538" y="374" font-size="15" font-weight="700" fill="#ffffff">8. Cloudflare Worker</text>
+  <text x="538" y="396" font-size="12" fill="#d5dbe3">Serves the app and sheet API</text>
+  <path d="M520 381 H470 V483 H400" fill="none" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="400,483 412,477 412,489" fill="#2f6fd6"/>
+  <text x="478" y="430" font-size="11" font-weight="600" fill="#2f6fd6">serves app</text>
+  <text x="40" y="680" font-size="13" fill="#5b6573">Gray = outside systems. Amber = Gemini. Green = sheet. Blue = app. Dark = deploy path.</text>
+  <text x="40" y="704" font-size="13" fill="#5b6573">The Worker reads and writes the sheet. GitHub deploys the Worker. Gemini writes bank rows.</text>
+  <text x="40" y="728" font-size="13" fill="#2e9e62">Green loop on the left: the app writes the category and Y back to Checking.</text>
+</svg>
+<figcaption>Bank rows reach the sheet through Gemini. The app reads and writes the sheet. GitHub deploys the Worker.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Component</th><th>Role</th></tr>
+  <tr><td>Google Sheet <b>Master - Budget</b></td><td>Source of truth in sheet mode</td></tr>
+  <tr><td>Tab <code>Checking</code></td><td>One row per bank line, plus split allocation rows</td></tr>
+  <tr><td>Tab <code>Budget Sheet - Master</code></td><td>Month dashboard formulas</td></tr>
+  <tr><td>Tab <code>key</code></td><td>Category names used by the sheet and the app list</td></tr>
+  <tr><td>Gemini scheduled task</td><td>Appends bank rows. May fill A:E when confident. <span class="pill a">UNVERIFIED</span> schedule and exact tools</td></tr>
+  <tr><td>Cloudflare Worker <code>k-bo-budget-app</code></td><td>Serves the website and <code>/api/*</code></td></tr>
+  <tr><td>D1 <code>k-bo-db</code></td><td>Legacy JSON blob. Not used when sheet mode works</td></tr>
+  <tr><td>Service account</td><td>Lets the Worker call Google Sheets. The spreadsheet must be shared with it as Editor</td></tr>
+  <tr><td>Private GitHub repo <code>JapaNadian/K-bo-budget</code></td><td>Source for the live Worker</td></tr>
+</table>
+
+<!-- 4 -->
+<h2 id="flow">4 · Data flow</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+
+<h3>4.1 End-to-end flow</h3>
+<figure class="fig">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 860" width="920" height="860" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="End-to-end data flow">
+  <rect width="920" height="860" fill="#ffffff"/>
+  <text x="30" y="34" font-size="17" font-weight="700" fill="#1f2933">From a bank line to the Budget tab</text>
+  <rect x="250" y="54" width="420" height="56" rx="10" fill="#f2f3f5" stroke="#c6ccd3" stroke-width="1.5"/>
+  <text x="460" y="88" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">1. Bank line occurs</text>
+  <line x1="460" y1="110" x2="460" y2="128" stroke="#6b7280" stroke-width="2.5"/>
+  <polygon points="460,138 454,126 466,126" fill="#6b7280"/>
+  <rect x="250" y="140" width="420" height="56" rx="10" fill="#fff6e5" stroke="#e8c766" stroke-width="1.5"/>
+  <text x="460" y="174" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">2. Gemini adds a Checking row</text>
+  <line x1="460" y1="196" x2="460" y2="214" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="460,224 454,212 466,212" fill="#2e9e62"/>
+  <rect x="250" y="226" width="420" height="56" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="460" y="260" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">3. Sheet fills balance and short name</text>
+  <line x1="460" y1="282" x2="460" y2="300" stroke="#b7791f" stroke-width="2.5"/>
+  <polygon points="460,310 454,298 466,298" fill="#b7791f"/>
+  <polygon points="460,312 620,362 460,412 300,362" fill="#fff6e5" stroke="#e8c766" stroke-width="1.5"/>
+  <text x="460" y="358" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">4. Did Gemini set</text>
+  <text x="460" y="376" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">a category?</text>
+  <path d="M300 362 H160 V418" fill="none" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="160,430 154,418 166,418" fill="#2e9e62"/>
+  <text x="230" y="350" font-size="12" font-weight="700" fill="#2e9e62" text-anchor="middle">yes</text>
+  <rect x="20" y="430" width="280" height="56" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="160" y="464" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">Category is already filled</text>
+  <path d="M620 362 H760 V418" fill="none" stroke="#c0392b" stroke-width="2.5"/>
+  <polygon points="760,430 754,418 766,418" fill="#c0392b"/>
+  <text x="690" y="350" font-size="12" font-weight="700" fill="#c0392b" text-anchor="middle">no</text>
+  <rect x="620" y="430" width="280" height="56" rx="10" fill="#fde8e8" stroke="#e08a8a" stroke-width="1.5"/>
+  <text x="760" y="464" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">Category stays blank</text>
+  <path d="M160 486 V520 H460" fill="none" stroke="#2f6fd6" stroke-width="2.5"/>
+  <path d="M760 486 V520 H460" fill="none" stroke="#2f6fd6" stroke-width="2.5"/>
+  <line x1="460" y1="520" x2="460" y2="538" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="460,548 454,536 466,536" fill="#2f6fd6"/>
+  <rect x="250" y="550" width="420" height="56" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="460" y="584" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">5. App shows the row as a card</text>
+  <line x1="460" y1="606" x2="460" y2="624" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="460,634 454,622 466,622" fill="#2f6fd6"/>
+  <rect x="250" y="636" width="420" height="56" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="460" y="670" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">6. Person approves or picks a category</text>
+  <line x1="460" y1="692" x2="460" y2="710" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="460,720 454,708 466,708" fill="#2e9e62"/>
+  <rect x="250" y="722" width="420" height="56" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="460" y="756" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">7. App writes the category and marks Y</text>
+  <line x1="460" y1="778" x2="460" y2="796" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="460,806 454,794 466,794" fill="#2e9e62"/>
+  <rect x="250" y="808" width="420" height="40" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="460" y="834" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">8. Budget sheet and Budget tab update</text>
+</svg>
+<figcaption>Gemini writes bank facts. The person confirms the category. Sheet formulas build the budget.</figcaption>
+</figure>
+
+<h3>4.2 Who writes which columns</h3>
+<figure class="fig">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Who writes Checking columns">
+  <rect width="920" height="420" fill="#ffffff"/>
+  <text x="30" y="34" font-size="17" font-weight="700" fill="#1f2933">Four writers, one Checking row</text>
+  <rect x="30" y="60" width="200" height="90" rx="10" fill="#fff6e5" stroke="#e8c766" stroke-width="1.5"/>
+  <text x="130" y="96" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">1. Gemini</text>
+  <text x="130" y="118" font-size="12" fill="#6b7280" text-anchor="middle">Month, year, date,</text>
+  <text x="130" y="134" font-size="12" fill="#6b7280" text-anchor="middle">amount, description</text>
+  <rect x="250" y="60" width="200" height="90" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="350" y="96" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">2. Sheet formulas</text>
+  <text x="350" y="118" font-size="12" fill="#6b7280" text-anchor="middle">Balance and</text>
+  <text x="350" y="134" font-size="12" fill="#6b7280" text-anchor="middle">short name</text>
+  <rect x="470" y="60" width="200" height="90" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="570" y="96" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">3. K-bo app</text>
+  <text x="570" y="118" font-size="12" fill="#6b7280" text-anchor="middle">Category, note,</text>
+  <text x="570" y="134" font-size="12" fill="#6b7280" text-anchor="middle">split ID, and Y</text>
+  <rect x="690" y="60" width="200" height="90" rx="10" fill="#f2f3f5" stroke="#c6ccd3" stroke-width="1.5"/>
+  <text x="790" y="96" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">4. Person in Sheets</text>
+  <text x="790" y="118" font-size="12" fill="#6b7280" text-anchor="middle">May write a note</text>
+  <text x="790" y="134" font-size="12" fill="#6b7280" text-anchor="middle">or a manual fix</text>
+  <line x1="130" y1="150" x2="130" y2="200" stroke="#b7791f" stroke-width="2.5"/>
+  <line x1="350" y1="150" x2="350" y2="200" stroke="#2e9e62" stroke-width="2.5"/>
+  <line x1="570" y1="150" x2="570" y2="200" stroke="#2f6fd6" stroke-width="2.5"/>
+  <line x1="790" y1="150" x2="790" y2="200" stroke="#6b7280" stroke-width="2.5"/>
+  <line x1="130" y1="200" x2="790" y2="200" stroke="#1b1f24" stroke-width="2.5"/>
+  <line x1="460" y1="200" x2="460" y2="228" stroke="#1b1f24" stroke-width="2.5"/>
+  <polygon points="460,238 454,226 466,226" fill="#1b1f24"/>
+  <rect x="160" y="240" width="600" height="120" rx="10" fill="#ffffff" stroke="#1b1f24" stroke-width="1.5"/>
+  <text x="460" y="276" font-size="16" font-weight="700" fill="#1f2933" text-anchor="middle">One Checking row</text>
+  <text x="460" y="304" font-size="13" fill="#5b6573" text-anchor="middle">A–E category buckets · F–I bank facts · J balance</text>
+  <text x="460" y="326" font-size="13" fill="#5b6573" text-anchor="middle">K description · L short name · M note · N split ID · O swiped</text>
+  <text x="30" y="396" font-size="13" fill="#5b6573">The app writes A:E, M, N, and O. It does not rewrite F:K, L, or J on an existing bank row.</text>
+</svg>
+<figcaption>The app writes A:E, M, N, and O. It does not rewrite F:K, L, or J on an existing bank row.</figcaption>
+</figure>
+
+<table>
+  <tr><th>Writer</th><th>Columns</th><th>How often</th></tr>
+  <tr><td>Gemini scheduled task</td><td>F, G, H, I, K. Sometimes A:E.</td><td>On the Gemini schedule. <span class="pill a">UNVERIFIED</span></td></tr>
+  <tr><td>Sheet formulas</td><td>J balance, L short description</td><td>When a row is added or edited</td></tr>
+  <tr><td>K-bo app</td><td>A:E, M, N, O</td><td>When a person approves, splits, or saves a note</td></tr>
+  <tr><td>Person in Sheets</td><td>M note, and any manual fix</td><td>When a person edits the sheet</td></tr>
+</table>
+
+<h3>4.3 App read path</h3>
+<figure class="fig">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" width="920" height="620" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="App read path after sign-in">
+  <rect width="920" height="620" fill="#ffffff"/>
+  <text x="30" y="34" font-size="17" font-weight="700" fill="#1f2933">After sign-in, the app reads the queue and the Budget tab</text>
+  <rect x="40" y="56" width="260" height="70" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="170" y="86" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">1. Person signs in</text>
+  <text x="170" y="106" font-size="12" fill="#6b7280" text-anchor="middle">Lock screen</text>
+  <line x1="300" y1="91" x2="328" y2="91" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="338,91 326,85 326,97" fill="#2f6fd6"/>
+  <rect x="340" y="56" width="260" height="70" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="470" y="86" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">2. App sends sign-in</text>
+  <text x="470" y="106" font-size="12" fill="#6b7280" text-anchor="middle">to the Worker</text>
+  <line x1="600" y1="91" x2="628" y2="91" stroke="#1b1f24" stroke-width="2.5"/>
+  <polygon points="638,91 626,85 626,97" fill="#1b1f24"/>
+  <rect x="640" y="56" width="240" height="70" rx="10" fill="#1b1f24"/>
+  <text x="760" y="86" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">3. Worker returns</text>
+  <text x="760" y="106" font-size="12" fill="#d5dbe3" text-anchor="middle">a session cookie</text>
+  <line x1="760" y1="126" x2="760" y2="156" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="760,166 754,154 766,154" fill="#2f6fd6"/>
+  <rect x="640" y="168" width="240" height="70" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="760" y="198" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">4. App asks for</text>
+  <text x="760" y="218" font-size="12" fill="#6b7280" text-anchor="middle">swipe cards</text>
+  <line x1="640" y1="203" x2="612" y2="203" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="602,203 614,197 614,209" fill="#2e9e62"/>
+  <rect x="340" y="168" width="260" height="70" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="470" y="198" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">5. Worker reads</text>
+  <text x="470" y="218" font-size="12" fill="#6b7280" text-anchor="middle">the Checking tab</text>
+  <line x1="340" y1="203" x2="312" y2="203" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="302,203 314,197 314,209" fill="#2f6fd6"/>
+  <rect x="40" y="168" width="260" height="70" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="170" y="198" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">6. App shows rows</text>
+  <text x="170" y="218" font-size="12" fill="#6b7280" text-anchor="middle">that are not marked Y</text>
+  <line x1="170" y1="238" x2="170" y2="268" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="170,278 164,266 176,266" fill="#2f6fd6"/>
+  <rect x="40" y="280" width="260" height="70" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="170" y="310" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">7. Person opens Budget</text>
+  <text x="170" y="330" font-size="12" fill="#6b7280" text-anchor="middle">Budget tab</text>
+  <line x1="300" y1="315" x2="328" y2="315" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="338,315 326,309 326,321" fill="#2e9e62"/>
+  <rect x="340" y="280" width="260" height="70" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="470" y="310" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">8. Worker reads Budget</text>
+  <text x="470" y="330" font-size="12" fill="#6b7280" text-anchor="middle">tab and Checking</text>
+  <line x1="600" y1="315" x2="628" y2="315" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="638,315 626,309 626,321" fill="#2f6fd6"/>
+  <rect x="640" y="280" width="240" height="70" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="760" y="310" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">9. App shows</text>
+  <text x="760" y="330" font-size="12" fill="#6b7280" text-anchor="middle">month totals</text>
+  <rect x="40" y="390" width="840" height="180" rx="10" fill="#f4f5f7" stroke="#dde1e6"/>
+  <text x="60" y="424" font-size="14" font-weight="700" fill="#1f2933">What this path does not do</text>
+  <text x="60" y="454" font-size="14" fill="#1f2933">The app does not poll. After login it reads unswiped Checking rows and the Budget tab.</text>
+  <text x="60" y="482" font-size="14" fill="#1f2933">It fetches again on Refresh from Google Sheet, on Budget open, and after a write.</text>
+  <text x="60" y="510" font-size="14" fill="#1f2933">Sheet mode is the production path. See fallback modes below if the sheet cannot be read.</text>
+  <text x="60" y="538" font-size="14" fill="#1f2933">A 401 from /api/state before login is normal. Sign in first.</text>
+</svg>
+<figcaption>After login, the app reads unswiped Checking rows and the Budget tab. It does not poll.</figcaption>
+</figure>
+
+<h3>4.4 Approve / categorize write path</h3>
+<figure class="fig">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 620" width="920" height="620" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Approve and categorize write path">
+  <rect width="920" height="620" fill="#ffffff"/>
+  <text x="30" y="34" font-size="17" font-weight="700" fill="#1f2933">Approve checks the row, then writes category and Y</text>
+  <rect x="250" y="54" width="420" height="56" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="460" y="88" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">1. Person approves or picks a category</text>
+  <line x1="460" y1="110" x2="460" y2="128" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="460,138 454,126 466,126" fill="#2f6fd6"/>
+  <rect x="250" y="140" width="420" height="56" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="460" y="174" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">2. App sends date, amount, and description</text>
+  <line x1="460" y1="196" x2="460" y2="214" stroke="#1b1f24" stroke-width="2.5"/>
+  <polygon points="460,224 454,212 466,212" fill="#1b1f24"/>
+  <rect x="250" y="226" width="420" height="56" rx="10" fill="#1b1f24"/>
+  <text x="460" y="260" font-size="15" font-weight="700" fill="#ffffff" text-anchor="middle">3. Worker finds the matching unswiped row</text>
+  <line x1="460" y1="282" x2="460" y2="300" stroke="#b7791f" stroke-width="2.5"/>
+  <polygon points="460,310 454,298 466,298" fill="#b7791f"/>
+  <polygon points="460,312 620,362 460,412 300,362" fill="#fff6e5" stroke="#e8c766" stroke-width="1.5"/>
+  <text x="460" y="358" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">4. Is the row</text>
+  <text x="460" y="376" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">still the same?</text>
+  <path d="M300 362 H160 V418" fill="none" stroke="#c0392b" stroke-width="2.5"/>
+  <polygon points="160,430 154,418 166,418" fill="#c0392b"/>
+  <text x="230" y="350" font-size="12" font-weight="700" fill="#c0392b" text-anchor="middle">no</text>
+  <rect x="20" y="430" width="280" height="70" rx="10" fill="#fde8e8" stroke="#e08a8a" stroke-width="1.5"/>
+  <text x="160" y="460" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">5a. Stop</text>
+  <text x="160" y="480" font-size="12" fill="#6b7280" text-anchor="middle">Ask the person to refresh</text>
+  <path d="M620 362 H760 V418" fill="none" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="760,430 754,418 766,418" fill="#2e9e62"/>
+  <text x="690" y="350" font-size="12" font-weight="700" fill="#2e9e62" text-anchor="middle">yes</text>
+  <rect x="620" y="430" width="280" height="70" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="760" y="460" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">5b. Write category,</text>
+  <text x="760" y="480" font-size="12" fill="#6b7280" text-anchor="middle">optional note, and Y</text>
+  <line x1="760" y1="500" x2="760" y2="528" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="760,538 754,526 766,526" fill="#2f6fd6"/>
+  <rect x="620" y="540" width="280" height="56" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="760" y="574" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">6. App shows Saved</text>
+</svg>
+<figcaption>Approve overwrites A:E, writes a note to M only when typed, and stamps O = Y.</figcaption>
+</figure>
+
+<h3>4.5 Split write path</h3>
+<figure class="fig">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" width="920" height="560" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Split write path">
+  <rect width="920" height="560" fill="#ffffff"/>
+  <text x="30" y="34" font-size="17" font-weight="700" fill="#1f2933">A split keeps the original bank amount and inserts part rows under it</text>
+  <rect x="250" y="54" width="420" height="56" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="460" y="88" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">1. Unswiped Checking row</text>
+  <line x1="460" y1="110" x2="460" y2="128" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="460,138 454,126 466,126" fill="#2f6fd6"/>
+  <rect x="250" y="140" width="420" height="56" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="460" y="174" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">2. Person splits into 2 or more parts</text>
+  <line x1="460" y1="196" x2="460" y2="214" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="460,224 454,212 466,212" fill="#2e9e62"/>
+  <rect x="250" y="226" width="420" height="56" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="460" y="260" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">3. App inserts one new row per part under the original</text>
+  <line x1="460" y1="282" x2="460" y2="300" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="460,310 454,298 466,298" fill="#2e9e62"/>
+  <rect x="40" y="312" width="260" height="80" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="170" y="346" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">4. Original row</text>
+  <text x="170" y="368" font-size="12" fill="#6b7280" text-anchor="middle">keeps the bank amount</text>
+  <rect x="330" y="312" width="260" height="80" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="460" y="346" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">5. Each part</text>
+  <text x="460" y="368" font-size="12" fill="#6b7280" text-anchor="middle">own category and amount</text>
+  <rect x="620" y="312" width="260" height="80" rx="10" fill="#fff6e5" stroke="#e8c766" stroke-width="1.5"/>
+  <text x="750" y="346" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">6. Part balance</text>
+  <text x="750" y="368" font-size="12" fill="#6b7280" text-anchor="middle">copies the row above</text>
+  <rect x="40" y="430" width="840" height="90" rx="10" fill="#f4f5f7" stroke="#dde1e6"/>
+  <text x="60" y="464" font-size="14" fill="#1f2933">Parts share one split ID in column N: the word split plus 7 digits.</text>
+  <text x="60" y="492" font-size="14" fill="#1f2933">Part amounts must sum to the original amount and keep the same sign.</text>
+</svg>
+<figcaption>The original bank amount stays on the original row. Allocation rows sit directly under it and share one split ID.</figcaption>
+</figure>
+
+<h3>4.6 Fallback modes</h3>
+<figure class="fig">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 640" width="920" height="640" font-family="Segoe UI, system-ui, sans-serif" role="img" aria-label="Fallback modes">
+  <rect width="920" height="640" fill="#ffffff"/>
+  <text x="30" y="34" font-size="17" font-weight="700" fill="#1f2933">Production uses sheet mode. D1 and localStorage are fallbacks.</text>
+  <rect x="300" y="54" width="320" height="50" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="460" y="85" font-size="15" font-weight="700" fill="#1f2933" text-anchor="middle">1. App opens</text>
+  <line x1="460" y1="104" x2="460" y2="122" stroke="#b7791f" stroke-width="2.5"/>
+  <polygon points="460,132 454,120 466,120" fill="#b7791f"/>
+  <polygon points="460,134 610,184 460,234 310,184" fill="#fff6e5" stroke="#e8c766" stroke-width="1.5"/>
+  <text x="460" y="180" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">2. Is the person</text>
+  <text x="460" y="198" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">signed in?</text>
+  <line x1="310" y1="184" x2="180" y2="184" stroke="#c0392b" stroke-width="2.5"/>
+  <polygon points="170,184 182,178 182,190" fill="#c0392b"/>
+  <text x="240" y="172" font-size="12" font-weight="700" fill="#c0392b" text-anchor="middle">no</text>
+  <rect x="20" y="154" width="150" height="60" rx="10" fill="#fde8e8" stroke="#e08a8a" stroke-width="1.5"/>
+  <text x="95" y="190" font-size="13" font-weight="700" fill="#1f2933" text-anchor="middle">3a. Lock screen</text>
+  <line x1="460" y1="234" x2="460" y2="254" stroke="#b7791f" stroke-width="2.5"/>
+  <polygon points="460,264 454,252 466,252" fill="#b7791f"/>
+  <text x="472" y="252" font-size="12" font-weight="700" fill="#2e9e62">yes</text>
+  <polygon points="460,266 640,326 460,386 280,326" fill="#fff6e5" stroke="#e8c766" stroke-width="1.5"/>
+  <text x="460" y="322" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">3b. Can the Worker read</text>
+  <text x="460" y="340" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">the Google Sheet?</text>
+  <line x1="280" y1="326" x2="180" y2="326" stroke="#2e9e62" stroke-width="2.5"/>
+  <polygon points="170,326 182,320 182,332" fill="#2e9e62"/>
+  <text x="230" y="314" font-size="12" font-weight="700" fill="#2e9e62" text-anchor="middle">yes</text>
+  <rect x="20" y="296" width="150" height="70" rx="10" fill="#e8f5ee" stroke="#9bd8b6" stroke-width="1.5"/>
+  <text x="95" y="326" font-size="13" font-weight="700" fill="#1f2933" text-anchor="middle">4a. Sheet mode</text>
+  <text x="95" y="346" font-size="11" fill="#6b7280" text-anchor="middle">Checking is the queue</text>
+  <line x1="460" y1="386" x2="460" y2="406" stroke="#b7791f" stroke-width="2.5"/>
+  <polygon points="460,416 454,404 466,404" fill="#b7791f"/>
+  <text x="472" y="404" font-size="12" font-weight="700" fill="#c0392b">no</text>
+  <polygon points="460,418 620,468 460,518 300,468" fill="#fff6e5" stroke="#e8c766" stroke-width="1.5"/>
+  <text x="460" y="464" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">4b. Can the Worker</text>
+  <text x="460" y="482" font-size="14" font-weight="700" fill="#1f2933" text-anchor="middle">read D1?</text>
+  <line x1="300" y1="468" x2="200" y2="468" stroke="#2f6fd6" stroke-width="2.5"/>
+  <polygon points="190,468 202,462 202,474" fill="#2f6fd6"/>
+  <text x="250" y="456" font-size="12" font-weight="700" fill="#2f6fd6" text-anchor="middle">yes</text>
+  <rect x="20" y="438" width="170" height="60" rx="10" fill="#eaf2fd" stroke="#9db9e3" stroke-width="1.5"/>
+  <text x="105" y="474" font-size="13" font-weight="700" fill="#1f2933" text-anchor="middle">5a. Legacy D1 mode</text>
+  <line x1="620" y1="468" x2="720" y2="468" stroke="#6b7280" stroke-width="2.5"/>
+  <polygon points="730,468 718,462 718,474" fill="#6b7280"/>
+  <text x="670" y="456" font-size="12" font-weight="700" fill="#6b7280" text-anchor="middle">no</text>
+  <rect x="730" y="438" width="170" height="60" rx="10" fill="#f2f3f5" stroke="#c6ccd3" stroke-width="1.5"/>
+  <text x="815" y="474" font-size="13" font-weight="700" fill="#1f2933" text-anchor="middle">5b. Browser sample</text>
+  <text x="40" y="580" font-size="13" fill="#5b6573">Green is the production sheet path. Blue is the legacy D1 blob. Gray is browser-only sample mode.</text>
+  <text x="40" y="604" font-size="13" fill="#5b6573">If sheet mode works, D1 is not the record.</text>
+</svg>
+<figcaption>Production uses sheet mode. D1 and localStorage are fallbacks.</figcaption>
+</figure>
+
+<h3>4.7 File and store examples</h3>
+<h4><code>Checking</code> tab — raw example (fictional)</h4>
+<div class="scroll">
+<table>
+  <tr><th>A Income</th><th>B F-Expense</th><th>C V-Expense</th><th>D Debt</th><th>E Savings</th><th>F Month</th><th>G Year</th><th>H Date</th><th>I ammount</th><th>J Balance</th><th>K Description</th><th>L Short description</th><th>M Note</th><th>N Split ID</th><th>O Swiped</th></tr>
+  <tr><td></td><td></td><td>Food-Groceries</td><td></td><td></td><td>1</td><td>2027</td><td>2027-01-01</td><td>-42.50</td><td>1200.00</td><td>PURCHASE GOOD EARTH FOODS</td><td>Good Earth Foods</td><td></td><td></td><td></td></tr>
+</table>
+</div>
+<div class="card">
+  <b>As shown in the app</b>
+  <ul>
+    <li>Card title: <code>Good Earth Foods</code> (column L if filled, else K)</li>
+    <li>Amount: <code>-$42.50</code></li>
+    <li>Date: <code>2027-01-01</code></li>
+    <li>Pre-filled category: <code>Food-Groceries</code></li>
+  </ul>
+  <p>Source: Gemini writes F, G, H, I, K. Sheet formulas write J and L. Gemini or the app writes A:E. Frequency of Gemini: <span class="pill a">UNVERIFIED</span>.</p>
+</div>
+
+<h4><code>Budget Sheet - Master</code> — raw example (fictional)</h4>
+<ul>
+  <li>Control cells: <code>J1</code> = year, <code>K5</code> = month</li>
+  <li>Income total cell <code>G11</code> shows a SUMIFS result such as <code>$3,200.00</code></li>
+</ul>
+<div class="card">
+  <b>As shown in the app</b>
+  <ul>
+    <li>Budget tab header shows the month name and year</li>
+    <li>Income, Fixed, Variable, Debt, Savings, and Cash Flow sections list the same labels and amounts</li>
+  </ul>
+  <p>Source: sheet formulas when the Budget tab opens with no month change. The Worker recomputes from <code>Checking</code> when the person uses the month arrows. The app reads on open and on Refresh. It does not poll.</p>
+</div>
+
+<h4>D1 <code>app_state</code> (legacy)</h4>
+<p>Raw example: one JSON object with <code>transactions</code>.</p>
+<p>As shown in the app: the same cards as local review mode.</p>
+<p>Source: the Worker, only in legacy blob mode. Not the sheet-mode record.</p>
+
+<h4>Browser <code>localStorage</code> key <code>kbo_budget_sync_state_v1</code></h4>
+<p>Used only when the API is unreachable (plain Vite dev). Production sheet mode does not use it as the record.</p>
+
+<!-- 5 -->
+<h2 id="rules">5 · Business rules</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<div class="scroll">
+<table>
+  <tr><th>Rule</th><th>Who decided</th><th>Date</th><th>Where</th></tr>
+  <tr><td>Row 1 is headers. Row 2 is the opening-balance row. Cards start at row 3.</td><td>Owner, in sheet layout</td><td>2026-12</td><td><code>functions/_lib/sheetRows.ts</code>, <code>functions/api/sheet-cards.ts</code></td></tr>
+  <tr><td>Queue = rows 3+ where O is not <code>Y</code>, categorized or not.</td><td>Owner</td><td>2026-12-23</td><td><code>functions/api/sheet-cards.ts</code></td></tr>
+  <tr><td>Display text = L if non-blank, else K.</td><td>Owner</td><td>2026-12</td><td><code>functions/_lib/sheetRows.ts</code></td></tr>
+  <tr><td>Approve writes A:E, optional M, and O = Y. Does not touch F:K, L, or J.</td><td>Owner</td><td>2026-12-23</td><td><code>functions/api/sheet-categorize.ts</code></td></tr>
+  <tr><td>Skip is session-only. Skip does not stamp Y.</td><td>Owner</td><td>2026-12</td><td><code>src/App.tsx</code></td></tr>
+  <tr><td>Split keeps the original bank amount. Parts insert under the original. Parts share <code>split</code> + 7 digits in N. Part J carries balance forward.</td><td>Owner</td><td>2026-12</td><td><code>functions/api/sheet-split.ts</code></td></tr>
+  <tr><td>Split parts must sum to the original amount and keep the same sign.</td><td>Owner</td><td>2026-12</td><td><code>functions/api/sheet-split.ts</code></td></tr>
+  <tr><td>Gemini must not categorize rows that already have a split ID in N.</td><td>Owner</td><td>2026-12</td><td>Handoff rules for the external agent <span class="pill a">UNVERIFIED</span> in Gemini</td></tr>
+  <tr><td>Gemini must not write or remove O. Y is the human check.</td><td>Owner</td><td>2026-12</td><td>Handoff rules <span class="pill a">UNVERIFIED</span> in Gemini</td></tr>
+  <tr><td>Gemini must not overwrite M notes.</td><td>Owner</td><td>2026-12</td><td>Handoff rules <span class="pill a">UNVERIFIED</span> in Gemini</td></tr>
+  <tr><td>Amount sign in Checking: outflow negative, inflow positive.</td><td>Owner</td><td>2026-12</td><td><code>src/lib/sync.ts</code></td></tr>
+  <tr><td>Budget default view mirrors Budget Sheet - Master for J1/K5. Month arrows switch to calculated mode.</td><td>Owner</td><td>2026-12</td><td><code>functions/api/budget-view.ts</code></td></tr>
+  <tr><td>Estimated Ending = average income of the previous 3 months + signed spending already recorded in the selected month.</td><td>Owner</td><td>2026-12</td><td><code>functions/api/budget-view.ts</code></td></tr>
+  <tr><td>Debt payment in calculated mode uses the largest payment amount in that year (MAXIFS by year).</td><td>Owner</td><td>2026-12</td><td><code>functions/api/budget-view.ts</code></td></tr>
+  <tr><td>Category <code>sheetValue</code> must match the <code>key</code> tab text exactly, including known sheet spellings.</td><td>Owner</td><td>2026-12</td><td><code>src/data/categories.ts</code></td></tr>
+  <tr><td>Session cookie lasts 30 days.</td><td>Builder</td><td>2026-12</td><td><code>functions/_lib/auth.ts</code></td></tr>
+  <tr><td>Two devices cannot stamp the same unswiped row twice. The second write gets HTTP 409.</td><td>Builder</td><td>2026-12</td><td><code>functions/api/sheet-categorize.ts</code></td></tr>
+</table>
+</div>
+
+<!-- 6 -->
+<h2 id="glossary">6 · Glossary</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<table>
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td>App</td><td>K-bo Budget website</td></tr>
+  <tr><td>Checking</td><td>Google Sheet tab that holds bank rows</td></tr>
+  <tr><td>Budget Sheet - Master</td><td>Google Sheet tab that holds month totals</td></tr>
+  <tr><td>Card</td><td>One unswiped Checking row shown in the swipe queue</td></tr>
+  <tr><td>Swiped</td><td>Column O equals <code>Y</code>. The person checked that row in the app</td></tr>
+  <tr><td>Split ID</td><td>Column N value <code>split</code> plus 7 digits</td></tr>
+  <tr><td>Sheet mode</td><td>App reads and writes Google Sheets</td></tr>
+  <tr><td>Legacy blob mode</td><td>App stores one JSON dataset in D1</td></tr>
+  <tr><td>Worker</td><td>Cloudflare Worker <code>k-bo-budget-app</code></td></tr>
+  <tr><td>Service account</td><td>Google identity the Worker uses for Sheets</td></tr>
+  <tr><td>Gemini scheduled task</td><td>External job that appends bank rows to Checking <span class="pill a">UNVERIFIED</span></td></tr>
+  <tr><td>Lock screen</td><td>Sign-in page shown before any budget data</td></tr>
+</table>
+
+<!-- 7 -->
+<h2 id="routine">7 · Routine tasks</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+
+<h3>Daily</h3>
+<ol class="steps">
+  <li>Open the live URL.</li>
+  <li>Sign in.</li>
+  <li>You see: the swipe queue or <b>Queue cleared!</b></li>
+  <li>Swipe or categorize every card you can.</li>
+  <li>Open <b>Budget</b>.</li>
+  <li>You see: month totals for the sheet month.</li>
+</ol>
+<div class="warn"><span class="pill k">NOT TESTED</span> Sign-in and swipe were not run in this session. The lock screen did load.</div>
+
+<h3>Weekly</h3>
+<ol class="steps">
+  <li>Open <b>Master - Budget</b> → <code>Checking</code>.</li>
+  <li>Confirm new bank rows have dates, amounts, and descriptions.</li>
+  <li>Confirm Gemini did not stamp O = Y. <span class="pill a">UNVERIFIED</span> Gemini behavior.</li>
+  <li>Open <b>Budget Sheet - Master</b>.</li>
+  <li>Confirm J1 and K5 show the month you want to review.</li>
+</ol>
+
+<h3>Monthly</h3>
+<ol class="steps">
+  <li>Set <b>Budget Sheet - Master</b> <code>J1</code> to the year and <code>K5</code> to the month.</li>
+  <li>Open the app <b>Budget</b> tab.</li>
+  <li>You see: totals for that month.</li>
+  <li>Scan Fixed due checkboxes on the sheet if you use them.</li>
+  <li>Confirm split groups still share one ID in column N.</li>
+</ol>
+
+<h3>After a code change</h3>
+<p>Commands below use Command Prompt.</p>
+<ol class="steps">
+  <li><code>cd /d "C:\Users\DanHall\Desktop\K-bo"</code></li>
+  <li><code>npm test</code></li>
+  <li>You see: tests pass. <span class="pill k">NOT TESTED</span> this session.</li>
+  <li><code>npm run build</code></li>
+  <li>You see: <code>dist/</code> builds. <span class="pill k">NOT TESTED</span> this session.</li>
+  <li>Push <code>master</code> on the private repo.</li>
+  <li>You see: Cloudflare Workers Builds deploys Worker <code>k-bo-budget-app</code>.</li>
+</ol>
+
+<!-- 8 -->
+<h2 id="trouble">8 · Troubleshooting</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<div class="scroll">
+<table>
+  <tr><th>Symptom</th><th>Likely cause</th><th>Check</th><th>Fix</th></tr>
+  <tr><td>Lock screen never appears; page stays on Loading</td><td>App JavaScript failed, or <code>/api/sheet-cards</code> hung</td><td>Browser console; Worker logs</td><td>Redeploy. Confirm the Worker is <code>k-bo-budget-app</code>.</td></tr>
+  <tr><td>Login returns 500</td><td><code>APP_PASSWORD</code> or <code>SESSION_SECRET</code> missing</td><td><code>npx wrangler secret list</code> (names only)</td><td>Set both secrets. Redeploy.</td></tr>
+  <tr><td>Login returns 401</td><td>Wrong sign-in value</td><td>Confirm the secret value in Cloudflare, not in chat</td><td>Enter the current <code>APP_PASSWORD</code>.</td></tr>
+  <tr><td><code>/api/state</code> returns 401 before login</td><td>Normal</td><td>None</td><td>Sign in.</td></tr>
+  <tr><td>Queue empty but sheet has unswiped rows</td><td>Wrong spreadsheet, tab name, or sharing</td><td>Worker error text; sheet share list</td><td>Share the sheet with the service account as Editor. Confirm <code>SPREADSHEET_ID</code> and tab <code>Checking</code>.</td></tr>
+  <tr><td>Sheet error 502</td><td>Google API rejected the call</td><td>Error detail in the app banner</td><td>Fix sharing, tab name, or service-account key.</td></tr>
+  <tr><td>Approve returns 409</td><td>Row already swiped or changed</td><td>Refresh the queue. Check column O.</td><td>Refresh. Recheck the row in Sheets.</td></tr>
+  <tr><td>Category does not pre-fill</td><td>App category list does not match the sheet text</td><td>Compare <code>src/data/categories.ts</code> with the <code>key</code> tab</td><td>Make the texts match.</td></tr>
+  <tr><td>Budget tab empty or 502</td><td>Budget tab name mismatch or Sheets read failed</td><td>Confirm tab name <code>Budget Sheet - Master</code></td><td>Set <code>BUDGET_TAB_NAME</code> if the tab was renamed.</td></tr>
+  <tr><td>Split balance looks doubled</td><td>Part rows used <code>=Jprev+I</code> instead of carry-forward</td><td>Column J on the inserted rows</td><td>Part J must be <code>=J</code> of the previous row.</td></tr>
+  <tr><td>New bank rows never appear</td><td>Gemini task paused or failed</td><td>Gemini task history <span class="pill a">UNVERIFIED</span></td><td>Re-enable the task. Confirm it writes <code>Checking</code>.</td></tr>
+</table>
+</div>
+
+<!-- 9 -->
+<h2 id="access">9 · Access and ownership</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<div class="scroll">
+<table>
+  <tr><th>Item</th><th>Owner</th><th>Backup</th><th>Where the secret lives</th></tr>
+  <tr><td>Live Worker <code>k-bo-budget-app</code></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Cloudflare dashboard</td></tr>
+  <tr><td>Secret <code>APP_PASSWORD</code></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Cloudflare secret. Value is not in this guide.</td></tr>
+  <tr><td>Secret <code>SESSION_SECRET</code></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Cloudflare secret</td></tr>
+  <tr><td>Secret <code>GOOGLE_SERVICE_ACCOUNT_JSON_B64</code></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Cloudflare secret. Local key file is a password-equivalent.</td></tr>
+  <tr><td>Secret <code>SPREADSHEET_ID</code></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Cloudflare secret</td></tr>
+  <tr><td>Optional <code>SHEET_TAB_NAME</code></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Cloudflare variable. Default <code>Checking</code>.</td></tr>
+  <tr><td>Optional <code>BUDGET_TAB_NAME</code></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Cloudflare variable. Default <code>Budget Sheet - Master</code>.</td></tr>
+  <tr><td>D1 binding <code>DB</code> → <code>k-bo-db</code></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td><code>wrangler.toml</code> and Cloudflare Bindings</td></tr>
+  <tr><td>Google Sheet <b>Master - Budget</b></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Google Drive</td></tr>
+  <tr><td>Service account <code>k-bo-sheets@k-bo-sheets.iam.gserviceaccount.com</code></td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Google Cloud project <code>k-bo-sheets</code></td></tr>
+  <tr><td>Private repo <code>JapaNadian/K-bo-budget</code></td><td>GitHub <code>JapaNadian</code></td><td><span class="pill a">UNVERIFIED</span></td><td>GitHub</td></tr>
+  <tr><td>Gemini scheduled task</td><td>Household owner</td><td><span class="pill a">UNVERIFIED</span></td><td>Gemini <span class="pill a">UNVERIFIED</span></td></tr>
+  <tr><td>Public duplicate repo <code>JapaNadian/k-bo</code></td><td>GitHub <code>JapaNadian</code></td><td>n/a</td><td>GitHub. Must stay free of secrets.</td></tr>
+</table>
+</div>
+<div class="bad"><b>Never paste secret values into chat, the guide, or git.</b></div>
+
+<!-- 10 -->
+<h2 id="limits">10 · Known limits and open questions</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<ul>
+  <li>The app does not connect to a bank. If Gemini stops, new cards stop.</li>
+  <li>Gemini schedule, Google Wallet, and Plaid wiring are <span class="pill a">UNVERIFIED</span> in this session.</li>
+  <li>Sheet mode is last-write-wins per row check. Two people can still race; the second write gets 409 if O is already Y.</li>
+  <li>Legacy D1 blob mode is last-write-wins for the whole dataset.</li>
+  <li>Local Vite mode seeds sample transactions. Production sheet mode does not show samples.</li>
+  <li>One old test split in the real sheet may still use a retired format. Cleanup is manual. <span class="pill a">UNVERIFIED</span> current sheet contents. This session did not open the sheet.</li>
+  <li>Empty Worker <code>k-bo-budget</code> may still exist with no deployments. Ignore it. The live Worker is <code>k-bo-budget-app</code>.</li>
+  <li>Backup owner is not named.</li>
+</ul>
+<div class="warn"><b>Pending:</b> name a backup owner.</div>
+<div class="warn"><b>Pending:</b> confirm Gemini schedule and Google Wallet / Plaid path with the owner.</div>
+
+<!-- 11 -->
+<h2 id="hosting">11 · Hosting, idle behavior, deploy, rollback</h2>
+<p class="verified">Last verified: 2027-01-01</p>
+<div class="grid2">
+  <div class="card"><b>Idle</b><br>After the queue and budget load, the app does not poll. It does not run an endless animation. It fetches again on login, on <b>Refresh from Google Sheet</b>, on Budget open, and after a write.</div>
+  <div class="card"><b>Page weight and memory</b><br><span class="pill k">NOT TESTED</span> this session. No measured numbers.</div>
+  <div class="card"><b>Hosting</b><br>Cloudflare Worker <code>k-bo-budget-app</code>. Static files from <code>dist/</code>. <code>/api/*</code> runs first (<code>wrangler.toml</code>). The HTML guide is <code>/admin-guide</code>.</div>
+  <div class="card"><b>Deploy</b><br>Push to private repo branch <code>master</code>. Workers Builds runs <code>npm run build</code> and <code>npx wrangler deploy</code>.</div>
+</div>
+<p><b>Rollback:</b> Redeploy a previous good commit. See <a href="#emergency">section 1</a>.</p>
+<div class="good"><b>Observed this session:</b> <code>https://k-bo-budget-app.kardon14.workers.dev/</code> loaded the lock screen. Title: <b>K-bo Budget — Swipe to Categorize</b>.</div>
+
+<!-- 12 -->
+<h2 id="changelog">12 · Change log</h2>
+<table>
+  <tr><th>Date</th><th>Author</th><th>Change</th></tr>
+  <tr><td>2027-01-01</td><td>Guide writer</td><td>First admin guide with system map and data-flow diagrams. Secret values omitted.</td></tr>
+  <tr><td>2027-01-01</td><td>Guide writer</td><td>Diagrams rewritten for top-to-bottom reading. HTML page added at <code>/admin-guide</code>.</td></tr>
+  <tr><td>2027-01-01</td><td>Guide writer</td><td>Sequence and left-to-right diagrams replaced with numbered top-to-bottom steps.</td></tr>
+  <tr><td>2027-01-01</td><td>Guide writer</td><td>HTML guide rebuilt as a static page with colored diagrams. Opens without a server or a Markdown fetch.</td></tr>
+</table>
+
+<h2 id="cold">Cold-reader test</h2>
+<p>A new backup owner should be able to do these with only this guide:</p>
+<ol class="steps">
+  <li>Open the live URL, sign in, and say whether the app is in Google Sheet mode.</li>
+  <li>Find one unswiped <code>Checking</code> row and name the columns the app will write when the person approves it.</li>
+  <li>Lock every device by rotating <code>APP_PASSWORD</code> and <code>SESSION_SECRET</code>, then redeploy.</li>
+</ol>
+
+<h2 id="facts">Items to fact-check</h2>
+<ul>
+  <li><span class="pill a">UNVERIFIED</span> Gemini scheduled task name, schedule, and exact write rules</li>
+  <li><span class="pill a">UNVERIFIED</span> Google Wallet for Plaid path into Gemini</li>
+  <li><span class="pill a">UNVERIFIED</span> Backup owner name</li>
+  <li><span class="pill a">UNVERIFIED</span> Current contents of the live Google Sheet</li>
+  <li><span class="pill k">NOT TESTED</span> Sign-in, swipe, split, and Budget tab in this session</li>
+  <li><span class="pill k">NOT TESTED</span> <code>npm test</code>, <code>npm run build</code>, deploy, and rollback in this session</li>
+  <li><span class="pill k">NOT TESTED</span> Page weight and memory</li>
+  <li>Pending: name a backup owner</li>
+  <li>Pending: confirm Gemini / Google Wallet / Plaid path</li>
+</ul>
+
+</main>
+</div>
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll("nav a"));
+  var ids = links.map(function (a) { return a.getAttribute("href").slice(1); });
+  function mark() {
+    var current = ids[0];
+    ids.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top < 120) current = id;
+    });
+    links.forEach(function (a) {
+      a.classList.toggle("is-current", a.getAttribute("href") === "#" + current);
+    });
+  }
+  window.addEventListener("scroll", mark, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>

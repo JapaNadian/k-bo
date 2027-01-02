@@ -2,7 +2,7 @@
 
 Mobile-first iPhone web app for a household Google Sheet named **Master - Budget**. Swipe through new bank transactions, add optional notes (like *"groceries + paper towels"*), and copy rows formatted for the **`Checking`** tab columns.
 
-This repository is a public template. Point it at your own Cloudflare Worker, D1 database, Google Sheet, and secrets. Operational details are in [ADMIN-GUIDE.md](ADMIN-GUIDE.md).
+This repository is a public template. Point it at your own Cloudflare Worker, D1 database, Google Sheet, and secrets. Operational details are in [ADMIN-GUIDE.md](ADMIN-GUIDE.md). The HTML version is [K-bo-Admin-Guide.html](K-bo-Admin-Guide.html).
 
 ## Quick Start
 
@@ -138,4 +138,4 @@ The test suite (`src/lib/sync.test.ts` and `src/lib/serverFunctions.test.ts`) ve
 - Exact `Checking` column mapping & bank CSV parsing
 - Password gate, D1 state API, Worker routing, and mocked Google Sheets handlers
 
-See [ADMIN-GUIDE.md](ADMIN-GUIDE.md) for architecture, data-flow diagrams, deploy, and rollback.
+See [ADMIN-GUIDE.md](ADMIN-GUIDE.md) and the HTML guide [K-bo-Admin-Guide.html](K-bo-Admin-Guide.html) for architecture, data-flow diagrams, deploy, and rollback.
